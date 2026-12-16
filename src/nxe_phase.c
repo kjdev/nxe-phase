@@ -137,7 +137,6 @@ nxe_phase_registry_reset(ngx_conf_t *cf)
     cln->handler = nxe_phase_registry_invalidate;
     cln->data = cf->cycle;
 
-    nxe_phase_registry.cycle = cf->cycle;
     nxe_phase_registry.pool = cf->pool;
     nxe_phase_registry.seq = 0;
 
@@ -149,6 +148,13 @@ nxe_phase_registry_reset(ngx_conf_t *cf)
             return NGX_ERROR;
         }
     }
+
+    /*
+     * Publish the cycle only after every group is initialized, so a failed
+     * init is retried by the next call instead of reusing a half-built
+     * registry.
+     */
+    nxe_phase_registry.cycle = cf->cycle;
 
     return NGX_OK;
 }
