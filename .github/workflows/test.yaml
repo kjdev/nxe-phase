@@ -261,7 +261,7 @@ jobs:
         nginx:
           - version: 'ubuntu'
             label: 'ubuntu'
-          - version: '1.30.4'
+          - version: '1.30.9'
             label: 'stable'
-          - version: '1.31.4'
+          - version: '1.31.11'
             label: 'mainline'
