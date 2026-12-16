@@ -22,7 +22,7 @@ jobs:
   unit:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Set up step
         run: |
@@ -58,7 +58,7 @@ jobs:
   build-combined:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Set up step
         run: |
@@ -116,7 +116,7 @@ jobs:
   prove:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Set up step
         run: |
