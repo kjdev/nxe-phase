@@ -132,11 +132,22 @@ ngx_pool_cleanup_add(ngx_pool_t *pool, size_t size)
 }
 
 
+long ngx_stub_palloc_succeed_count = -1;
+
+
 void *
 ngx_palloc(ngx_pool_t *pool, size_t size)
 {
     void *p;
     ngx_pool_large_t *large;
+
+    if (ngx_stub_palloc_succeed_count == 0) {
+        return NULL;
+    }
+
+    if (ngx_stub_palloc_succeed_count > 0) {
+        ngx_stub_palloc_succeed_count--;
+    }
 
     p = malloc(size);
     if (p == NULL) {

@@ -558,6 +558,46 @@ TEST(pool_cleanup_invalidates_registry_for_reused_cycle_address){
 }
 
 
+/*
+ * An ngx_array_init() failure part-way through registry_reset() must not
+ * leave registry.cycle published: otherwise a caller that continues with
+ * the same cf->cycle would skip the reset and push into slots arrays that
+ * were never initialized.
+ */
+TEST(registry_reset_failure_is_retried_on_the_same_cycle){
+    ngx_conf_t cf;
+    ngx_http_core_main_conf_t *cmcf;
+    nxe_phase_phase_group_t *g;
+
+    cf = make_test_conf(modules_with_registry);
+    cmcf = cf.ctx;
+
+    /*
+     * Allowed allocations: the pool cleanup record and the first slots
+     * array. The second ngx_array_init() then fails.
+     */
+    ngx_stub_palloc_succeed_count = 2;
+    ASSERT_EQ_INT(nxe_phase_add_handler(&cf, NGX_HTTP_ACCESS_PHASE, 100,
+                                        dummy_handler, "failed"),
+                  NGX_ERROR);
+    ngx_stub_palloc_succeed_count = -1;
+
+    ASSERT(nxe_phase_registry.cycle != cf.cycle);
+    ASSERT_EQ_INT(cmcf->phases[NGX_HTTP_ACCESS_PHASE].handlers.nelts, 0);
+
+    ASSERT_EQ_INT(nxe_phase_add_handler(&cf, NGX_HTTP_ACCESS_PHASE, 100,
+                                        dummy_handler, "retried"),
+                  NGX_OK);
+    ASSERT(nxe_phase_registry.cycle == cf.cycle);
+    ASSERT_EQ_INT(cmcf->phases[NGX_HTTP_ACCESS_PHASE].handlers.nelts, 1);
+
+    g = &nxe_phase_registry.groups[NGX_HTTP_ACCESS_PHASE];
+    ASSERT_EQ_INT(g->slots.nelts, 1);
+    ASSERT(g->slots.elts != NULL);
+    ASSERT_EQ_INT(nxe_phase_registry.seq, 1);
+}
+
+
 int
 main(void)
 {
@@ -594,6 +634,7 @@ main(void)
     RUN(add_handler_fallback_path_logs_without_registry);
     RUN(add_handler_rejects_with_null_name_without_crashing);
     RUN(pool_cleanup_invalidates_registry_for_reused_cycle_address);
+    RUN(registry_reset_failure_is_retried_on_the_same_cycle);
 
     printf("%d/%d tests passed\n", tests_run - tests_failed, tests_run);
 

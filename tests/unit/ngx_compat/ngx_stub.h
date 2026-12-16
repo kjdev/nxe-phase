@@ -145,6 +145,12 @@ ngx_pool_t *ngx_create_pool(size_t size, ngx_log_t *log);
 void ngx_destroy_pool(ngx_pool_t *pool);
 
 void *ngx_palloc(ngx_pool_t *pool, size_t size);
+
+/*
+ * Allocation failure injection: when >= 0, that many further ngx_palloc()
+ * calls succeed and every call after them returns NULL. -1 disables it.
+ */
+extern long ngx_stub_palloc_succeed_count;
 void *ngx_pnalloc(ngx_pool_t *pool, size_t size);
 void *ngx_pcalloc(ngx_pool_t *pool, size_t size);
 ngx_int_t ngx_pfree(ngx_pool_t *pool, void *p);
