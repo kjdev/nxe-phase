@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Registry reset is now retried after a partial initialization failure
+  - If an `ngx_array_init()` call failed part-way through the reset
+    and the caller continued with the same cycle, the next
+    `nxe_phase_add_handler()` skipped the reset and pushed into
+    uninitialized slot arrays; the registry is now bound to the cycle
+    only after every group is initialized
+
 ## [0.1.0] - 2026-09-01
 
 ### Added
