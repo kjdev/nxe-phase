@@ -151,17 +151,15 @@ jobs:
       - if: ${{ matrix.nginx == 'ubuntu' }}
         name: Build with Ubuntu
         run: |
-          # Download Nginx sources matching the installed package, only
-          # needed to build the dummy_a/dummy_b dynamic modules against
-          # a matching ABI.
+          # Ubuntu patches ngx_http_request_t (e.g. adds 'port'), so build against the distribution source
           nginx_version="$(nginx -v 2>&1 | sed -e 's/^[^0-9]*//' -e 's/ .*$//')"
-          curl -sL -o "nginx-${nginx_version}.tar.gz" "https://nginx.org/download/nginx-${nginx_version}.tar.gz"
-          tar xf "nginx-${nginx_version}.tar.gz"
+          mkdir -p "nginx-${nginx_version}"
+          cp -a /usr/share/nginx/src/. "nginx-${nginx_version}/"
           # Configure option
           opt=$(nginx -V 2>&1 | tail -1 | sed -e 's/configure arguments://' -e 's| --add-dynamic-module=[^ ]*||g')
           with_cc_opt=$(echo "${opt}" | grep -e "--with-cc-opt='[^']*'" -o | sed -e "s/^--with-cc-opt='//" -e "s/'$//")
           with_ld_opt=$(echo "${opt}" | grep -e "--with-ld-opt='[^']*'" -o | sed -e "s/^--with-ld-opt='//" -e "s/'$//")
-          opt=$(echo "${opt}" | sed -e "s|--with-cc-opt='[^']*'||" -e "s|--with-ld-opt='[^']*'||" -e 's/--without-engine//')
+          opt=$(echo "${opt}" | sed -e "s|--with-cc-opt='[^']*'||" -e "s|--with-ld-opt='[^']*'||" -e 's/--without-engine//' -e "s|--override-[^=]*=[^ ]*||g")
           # Drop dynamic modules that pull in dev libraries nginx-dev only
           # provides transitively (libxslt1-dev, libgd-dev, libgeoip-dev,
           # libperl-dev), so this build doesn't implicitly depend on that.
@@ -185,7 +183,8 @@ jobs:
               --with-cc-opt="${with_cc_opt}" \
               --with-ld-opt="${with_ld_opt}" \
               --add-dynamic-module="${PWD}/../tests/prove/dummy_${mod}"
-            make -j modules
+            # The distribution source has only headers, so build just this module
+            make -f objs/Makefile objs/nxe_phase_test_${mod}_module.so
             sudo mkdir -p /usr/lib/nginx/modules
             sudo cp "objs/nxe_phase_test_${mod}_module.so" /usr/lib/nginx/modules/
             cd ..
