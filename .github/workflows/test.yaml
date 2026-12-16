@@ -116,6 +116,7 @@ jobs:
   prove:
     permissions:
       contents: read
+    name: prove (${{ matrix.nginx.label }})
     runs-on: ubuntu-26.04
     steps:
       - name: Set up step
@@ -138,7 +139,7 @@ jobs:
           fi
           sudo cpanm -n Test::Nginx
         env:
-          nginx_version: ${{ matrix.nginx }}
+          nginx_version: ${{ matrix.nginx.version }}
           PERL_MM_OPT: ''
           PERL_MM_USE_DEFAULT: 1
           PERL5LIB: ''
@@ -148,7 +149,7 @@ jobs:
           persist-credentials: false
           set-safe-directory: true
           token: ${{ github.token }}
-      - if: ${{ matrix.nginx == 'ubuntu' }}
+      - if: ${{ matrix.nginx.version == 'ubuntu' }}
         name: Build with Ubuntu
         run: |
           # Ubuntu patches ngx_http_request_t (e.g. adds 'port'), so build against the distribution source
@@ -191,7 +192,7 @@ jobs:
           done
           sudo mkdir -p /usr/local/sbin
           sudo ln -sfn /usr/sbin/nginx /usr/local/sbin/nginx
-      - if: ${{ matrix.nginx != 'ubuntu' }}
+      - if: ${{ matrix.nginx.version != 'ubuntu' }}
         name: Build with sources
         run: |
           # Download Nginx
@@ -222,7 +223,7 @@ jobs:
             cd ..
           done
         env:
-          nginx_version: ${{ matrix.nginx }}
+          nginx_version: ${{ matrix.nginx.version }}
       - name: Test
         run: |
           # nginx
@@ -258,6 +259,9 @@ jobs:
     strategy:
       matrix:
         nginx:
-          - ubuntu
-          - '1.30.4' # stable
-          - '1.31.4' # mainline
+          - version: 'ubuntu'
+            label: 'ubuntu'
+          - version: '1.30.4'
+            label: 'stable'
+          - version: '1.31.4'
+            label: 'mainline'
