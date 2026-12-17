@@ -122,7 +122,7 @@
 typedef struct {
     ngx_uint_t  magic;       /* NXE_PHASE_API_MAGIC */
     ngx_uint_t  version;     /* NXE_PHASE_API_VERSION */
-    ngx_int_t (*add)(ngx_conf_t *cf, ngx_uint_t phase, ngx_int_t prio,
+    ngx_int_t   (*add)(ngx_conf_t *cf, ngx_uint_t phase, ngx_int_t prio,
         ngx_http_handler_pt h, const char *name);
 } nxe_phase_api_t;
 
