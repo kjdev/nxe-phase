@@ -51,6 +51,21 @@
 
 
 /*
+ * Release version, for compile-time checks by consumers:
+ *
+ *   #if !defined(nxe_phase_version) || nxe_phase_version < <required>
+ *   #error "nxe-phase is too old"
+ *   #endif
+ *
+ * nxe_phase_version is major * 1000000 + minor * 1000 + patch.
+ * Independent of NXE_PHASE_API_VERSION, which is the run-time
+ * compatibility version of the registry.
+ */
+#define nxe_phase_version  1001
+#define NXE_PHASE_VERSION  "0.1.1"
+
+
+/*
  * Registry discovery magic/version.
  *
  * nxe-phase is vendored into every consuming module's build, so the
