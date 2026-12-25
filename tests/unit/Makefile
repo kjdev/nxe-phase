@@ -16,6 +16,9 @@ CFLAGS += -DNXE_PHASE_TAG=unit_test
 SRCS = test_runner.c \
        ngx_compat/ngx_stub.c
 
+# test_runner.c #includes nxe_phase.c, so neither file is listed in SRCS
+DEPS = ../../src/nxe_phase.c ../../src/nxe_phase.h $(wildcard ngx_compat/*.h)
+
 BIN      = test_runner
 BIN_ASAN = test_runner_asan
 BIN_COV  = test_runner_cov
@@ -44,14 +47,14 @@ test-cov: $(BIN_COV)
 			/^Function .nxe_phase_sort_entries./ { active = 1; next } \
 			active && /^Lines executed:/ { print; active = 0 }'
 
-$(BIN): $(SRCS)
+$(BIN): $(SRCS) $(DEPS)
 	$(CC) $(CFLAGS) -o $@ $(SRCS)
 
-$(BIN_ASAN): $(SRCS)
+$(BIN_ASAN): $(SRCS) $(DEPS)
 	$(CC) $(CFLAGS) -fsanitize=address -fno-omit-frame-pointer -g \
 		-o $@ $(SRCS)
 
-$(BIN_COV): $(SRCS)
+$(BIN_COV): $(SRCS) $(DEPS)
 	$(CC) $(CFLAGS) --coverage -g -O0 -o $@ $(SRCS)
 
 clean:

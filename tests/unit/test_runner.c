@@ -598,6 +598,41 @@ TEST(registry_reset_failure_is_retried_on_the_same_cycle){
 }
 
 
+TEST(version_matches_changelog){
+    FILE *fp;
+    char line[256], version[32], number_as_string[32];
+    int found = 0;
+
+    /* relative to tests/unit/, where the Makefile runs the binary */
+    fp = fopen("../../CHANGELOG.md", "r");
+    ASSERT(fp != NULL);
+    if (fp == NULL) {
+        return;
+    }
+
+    while (fgets(line, sizeof(line), fp) != NULL) {
+        /* the digit class skips the "[Unreleased]" heading */
+        if (sscanf(line, "## [%31[0-9.]]", version) == 1) {
+            found = 1;
+            break;
+        }
+    }
+    fclose(fp);
+
+    ASSERT(found);
+    if (!found) {
+        return;
+    }
+    ASSERT_STR_EQ(version, NXE_PHASE_VERSION);
+
+    snprintf(number_as_string, sizeof(number_as_string), "%d.%d.%d",
+             nxe_phase_version / 1000000,
+             nxe_phase_version / 1000 % 1000,
+             nxe_phase_version % 1000);
+    ASSERT_STR_EQ(number_as_string, NXE_PHASE_VERSION);
+}
+
+
 int
 main(void)
 {
@@ -635,6 +670,8 @@ main(void)
     RUN(add_handler_rejects_with_null_name_without_crashing);
     RUN(pool_cleanup_invalidates_registry_for_reused_cycle_address);
     RUN(registry_reset_failure_is_retried_on_the_same_cycle);
+
+    RUN(version_matches_changelog);
 
     printf("%d/%d tests passed\n", tests_run - tests_failed, tests_run);
 
