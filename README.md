@@ -53,6 +53,23 @@ manipulates the HTTP phase handler arrays.
   plain `ngx_array_push()`, but logs a `NGX_LOG_WARN` naming the
   handler instead of silently losing the ordering guarantee.
 
+## Version check
+
+`src/nxe_phase.h` defines `nxe_phase_version`
+(`major * 1000000 + minor * 1000 + patch`) and `NXE_PHASE_VERSION`
+(string form).
+A consumer can reject an older nxe-phase at compile time, replacing
+`<required>` with the minimum `nxe_phase_version` it needs:
+
+```c
+#if !defined(nxe_phase_version) || nxe_phase_version < <required>
+#error "nxe-phase is too old"
+#endif
+```
+
+These are separate from `NXE_PHASE_API_VERSION`, which the fail-closed
+version check compares at startup.
+
 ## API overview
 
 See [`src/nxe_phase.h`](src/nxe_phase.h) for full documentation.
