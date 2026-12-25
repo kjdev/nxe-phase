@@ -61,8 +61,8 @@
  * Independent of NXE_PHASE_API_VERSION, which is the run-time
  * compatibility version of the registry.
  */
-#define nxe_phase_version  1001
-#define NXE_PHASE_VERSION  "0.1.1"
+#define nxe_phase_version  2000
+#define NXE_PHASE_VERSION  "0.2.0"
 
 
 /*
